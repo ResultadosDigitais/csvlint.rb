@@ -4,6 +4,10 @@ require "open-uri"
 require "tempfile"
 require "typhoeus"
 
+# Load active_support itself before any core_ext file: recent releases call
+# ActiveSupport.deprecator from within core_ext, which is only defined once
+# active_support has been loaded.
+require "active_support"
 require "active_support/core_ext/date/conversions"
 require "active_support/core_ext/time/conversions"
 require "active_support/core_ext/object"

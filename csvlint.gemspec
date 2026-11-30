@@ -32,7 +32,11 @@ Gem::Specification.new do |spec|
 
   spec.add_development_dependency "bundler", ">= 1.3"
   spec.add_development_dependency "rake"
-  spec.add_development_dependency "cucumber"
+  # cucumber 10+ is incompatible with the aruba 0.14 integration the feature
+  # suite relies on (aruba's working directory is never set up), so keep it
+  # below 10. The cap is an upper bound only: older Rubies still resolve the
+  # cucumber 7/8 releases they need.
+  spec.add_development_dependency "cucumber", "< 10"
   spec.add_development_dependency "simplecov"
   spec.add_development_dependency "simplecov-rcov"
   spec.add_development_dependency "spork"

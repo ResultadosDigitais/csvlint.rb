@@ -10,6 +10,19 @@ SCRIPT_FILE_PATH = File.join(File.dirname(__FILE__), "..", "..", "bin", "run-csv
 
 Dir.mkdir(BASE_PATH) unless Dir.exist?(BASE_PATH)
 
+def fetch_with_retry(uri, attempts: 5)
+  tries = 0
+  begin
+    tries += 1
+    URI.open(uri, "rb").read
+  rescue OpenURI::HTTPError, Errno::ECONNRESET, Errno::ETIMEDOUT, Errno::ECONNREFUSED, EOFError, SocketError => e
+    raise if tries >= attempts
+    warn("retrying #{uri} (attempt #{tries}/#{attempts}) after #{e.class}: #{e.message}")
+    sleep(tries * 2)
+    retry
+  end
+end
+
 def cache_file(filename)
   file = File.join(BASE_PATH, filename)
   uri = URI.join(BASE_URI, filename)
@@ -22,9 +35,10 @@ def cache_file(filename)
       end
     end
     warn("storing #{file} locally")
-    File.open(file, "wb") do |f|
-      f.puts URI.open(uri, "rb").read
-    end
+    data = fetch_with_retry(uri)
+    temp_file = "#{file}.tmp"
+    File.open(temp_file, "wb") { |f| f.puts data }
+    File.rename(temp_file, file)
   end
   [uri, file]
 end
@@ -32,7 +46,7 @@ end
 unless File.exist? SCRIPT_FILE_PATH
   File.open(SCRIPT_FILE_PATH, "w") do |file|
     File.chmod(0o755, SCRIPT_FILE_PATH)
-    manifest = JSON.parse(URI.open("#{BASE_URI}manifest-validation.jsonld").read)
+    manifest = JSON.parse(fetch_with_retry("#{BASE_URI}manifest-validation.jsonld"))
     manifest["entries"].each do |entry|
       type = "valid"
       case entry["type"]
@@ -60,7 +74,7 @@ unless File.exist? VALIDATION_FEATURE_FILE_PATH
     file.puts "# Auto-generated file based on standard validation CSVW tests from #{BASE_URI}manifest-validation.jsonld"
     file.puts ""
 
-    manifest = JSON.parse(URI.open("#{BASE_URI}manifest-validation.jsonld").read)
+    manifest = JSON.parse(fetch_with_retry("#{BASE_URI}manifest-validation.jsonld"))
 
     file.puts "Feature: #{manifest["label"]}"
     file.puts ""

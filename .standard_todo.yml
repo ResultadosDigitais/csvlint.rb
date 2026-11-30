@@ -7,6 +7,7 @@ ignore:
   - Security/Open
   - Lint/UselessAssignment
 - lib/csvlint/cli.rb:
+  - Style/EmptyStringInsideInterpolation
   - Style/SafeNavigation
   - Style/NonNilCheck
 - lib/csvlint/csvw/column.rb:
@@ -14,6 +15,7 @@ ignore:
   - Style/RedundantReturn
   - Style/ComparableBetween
 - lib/csvlint/csvw/date_format.rb:
+  - Style/EmptyStringInsideInterpolation
   - Style/RedundantCondition
   - Lint/MixedRegexpCaptureTypes
 - lib/csvlint/csvw/number_format.rb:

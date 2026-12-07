@@ -1,4 +1,4 @@
-FROM ruby:3.4.8
+FROM ruby:4.0.10
 
 # throw errors if Gemfile has been modified since Gemfile.lock
 RUN bundle config --global frozen 1

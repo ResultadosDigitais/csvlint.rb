@@ -9,7 +9,7 @@ Adds support for Ruby 4.0 (Ruby 3.5 was renamed 4.0) and consolidates the Ruby 3
 * Support Ruby 3.3, 3.4, and 4.0; `required_ruby_version` is now `>= 2.5, < 5.0` by @henrich-m in https://github.com/ResultadosDigitais/csvlint.rb/pull/6
 * Fix empty-stdin handling in the CLI on Ruby 3.4, where `StringIO.new(nil)` no longer raises
 * Repair the test harness and CI: pin `cucumber < 10` and `aruba ~> 0.14`, harden the CSVW fixture download, load `active_support` before its `core_ext` files, and refresh `.standard_todo.yml`
-* Drop end-of-life Ruby 3.0 from the CI matrix
+* Drop end-of-life Ruby 2.5–3.2 from the CI matrix
 * Add `docs/ci-improvement-plan.md` with a prioritized CI review
 * Update CircleCI, Dockerfile, `.ruby-version`, and README for Ruby 4.0
 

@@ -7,11 +7,11 @@ Status: proposal only — no workflow changes are included in the Ruby 4.0 suppo
 
 ## Summary
 
-The pipeline is small and works, but it is carrying avoidable risk and cost. It spends
-five of its eight test jobs on end-of-life Ruby versions, re-runs `bundle install` after
-`ruby/setup-ruby` has already done so, and runs the Rake default task — which includes a
-Coveralls upload — in every matrix job. The most valuable changes are: test only
-supported Rubies, run specs and features explicitly, and make the network-dependent
+The pipeline is small and works. The project deliberately supports Ruby 3.0 and newer,
+so the matrix includes the now-EOL 3.0–3.2 lines alongside 3.3, 3.4, and 4.0. It still
+re-runs `bundle install` after `ruby/setup-ruby` has already done so and runs the Rake
+default task — which includes a Coveralls upload — in every matrix job. The most valuable
+remaining changes are: run specs and features explicitly, and make the network-dependent
 CSVW fixture download deterministic/cacheable. Release automation and action pinning are
 worth doing afterwards.
 
@@ -20,7 +20,7 @@ worth doing afterwards.
 | Area | What exists | Notes |
 |---|---|---|
 | GitHub Actions (`CI`) | `test` matrix + `lint` job (`.github/workflows/push.yml`) | Triggers on push/PR to `master` and `ruby3`; `workflow_dispatch` |
-| Test matrix | Ruby 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.4, 4.0 (`push.yml:13`) | 2.5–3.2 are EOL; 5 of 8 jobs test unsupported interpreters |
+| Test matrix | Ruby 3.0, 3.1, 3.2, 3.3, 3.4, 4.0 (`push.yml:13`) | 3.0–3.2 are EOL but retained by the declared support floor |
 | Test command | `bundle exec rake` (`push.yml:24`) | Rake default = specs + features + `coveralls:push` (`Rakefile:17`) |
 | Lint | `bundle exec standardrb` on Ruby 4.0 (`push.yml:36`) | Uses `actions/checkout@v2` (`push.yml:28`) |
 | Checkout | `actions/checkout@v3` / `@v2` (`push.yml:16,28`) | Current major is `v7` (2026-12-07) |
@@ -59,7 +59,7 @@ Coveralls task entirely (see P1.4).
 **Risk:** low; only CI invocation changes. **Verify:** the four checks should report the
 same RSpec/Cucumber counts as today.
 
-### 2. Trim the test matrix to supported Ruby versions
+### 2. Test the declared Ruby support floor
 
 Current EOL status (endoflife.date, 2026-12-07):
 
@@ -75,14 +75,12 @@ Current EOL status (endoflife.date, 2026-12-07):
 | 3.4 | 2028-03-31 |
 | 4.0 | 2029-03-31 |
 
-**Change:** reduce to `['3.3', '3.4', '4.0']` (optionally keep `3.2` until its March 2026
-EOL). Remove `2.5`, `2.6`, `2.7`, `3.1`. This cuts CI time roughly in half and removes
-the oldest dependency-resolution branches.
-
-**Decision required:** align `spec.required_ruby_version` (`csvlint.gemspec:19`) with the
-tested floor. Either raise it to `>= 3.2`/`>= 3.3`, or keep `>= 2.5` for consumers while
-explicitly documenting "tested on 3.3+". Leaving the claim at `>= 2.5` while no longer
-testing it is a policy choice that should be recorded.
+**Status: deliberate.** `required_ruby_version` is now `>= 3.0, < 5.0`
+(`csvlint.gemspec:19`), so the matrix tests `['3.0', '3.1', '3.2', '3.3', '3.4', '4.0']`.
+Ruby 3.0–3.2 are EOL but remain in CI to honor that floor. Keeping them costs roughly half
+of the matrix runtime and resolves older dependency trees (for example activesupport 7.1
+with json 3.x on Ruby 3.0, which required the `JSON.generate` fix). Remove them only if the
+support floor moves; keep the gemspec, matrix, and README in sync when it does.
 
 ### 3. Make the CSVW fixture download deterministic
 
@@ -254,7 +252,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby-version: ['3.3', '3.4', '4.0']
+        ruby-version: ['3.0', '3.1', '3.2', '3.3', '3.4', '4.0']
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
@@ -280,7 +278,7 @@ jobs:
 
 1. Remove redundant `bundle install`; add `permissions`, `concurrency`, and timeouts;
    replace `rake` with `rake spec` + `rake features`; narrow triggers to `master`.
-2. Trim the matrix to supported Rubies; align `required_ruby_version`/README.
+2. Revisit the Ruby 3.0–3.2 entries whenever the support floor changes.
 3. Cache/pin CSVW fixtures and the generated feature file.
 4. Remove `spork`; move or drop `github_changelog_generator`; settle the coverage story.
 5. Delete or modernize CircleCI; add the Dockerfile build job.

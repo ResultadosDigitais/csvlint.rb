@@ -1,5 +1,19 @@
 # Change Log
 
+## [v2.0.0](https://github.com/ResultadosDigitais/csvlint.rb/tree/v2.0.0) (2026-12-07)
+[Full Changelog](https://github.com/ResultadosDigitais/csvlint.rb/compare/v1.1.0...v2.0.0)
+
+Requires Ruby 3.0 or newer, adds support for Ruby 4.0 (Ruby 3.5 was renamed 4.0), and consolidates the Ruby 3.x work on `master`. Dropping Ruby 2.x is the reason for the major version bump.
+
+## What's Changed
+* Support Ruby 3.0 through 4.0; `required_ruby_version` is now `>= 3.0, < 5.0`
+* Use `JSON.generate` for CLI JSON output, which works with both json 2.x and 3.x (ActiveSupport 7.1 passes the removed `quirks_mode` keyword to `.to_json` on Ruby 3.0)
+* Fix empty-stdin handling in the CLI on Ruby 3.4, where `StringIO.new(nil)` no longer raises
+* Repair the test harness and CI: pin `cucumber < 10` and `aruba ~> 0.14`, harden the CSVW fixture download, load `active_support` before its `core_ext` files, and refresh `.standard_todo.yml`
+* Test Ruby 3.0 through 4.0 in CI and drop Ruby 2.x from the matrix
+* Add `docs/ci-improvement-plan.md` with a prioritized CI review
+* Update CircleCI, Dockerfile, `.ruby-version`, and README for Ruby 4.0
+
 ## [v1.0.0](https://github.com/Data-Liberation-Front/csvlint.rb/tree/v1.0.0) (2022-07-13)
 [Full Changelog](https://github.com/theodi/csvlint.rb/compare/0.4.0...v1.0.0)
 

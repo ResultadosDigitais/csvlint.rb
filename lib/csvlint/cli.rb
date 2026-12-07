@@ -1,6 +1,5 @@
 require "csvlint"
 require "rainbow"
-require "active_support/json"
 require "json"
 require "thor"
 
@@ -153,14 +152,14 @@ module Csvlint
       end
 
       if json === true
-        json = {
+        json = JSON.generate({
           validation: {
             state: validator.valid? ? "valid" : "invalid",
             errors: validator.errors.map { |v| hashify(v) },
             warnings: validator.warnings.map { |v| hashify(v) },
             info: validator.info_messages.map { |v| hashify(v) }
           }
-        }.to_json
+        })
         print json
       else
         puts "\r\n#{csv} is #{validator.valid? ? Rainbow("VALID").green : Rainbow("INVALID").red}"
